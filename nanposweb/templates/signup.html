@@ -3,12 +3,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
 {% endblock %}
 {% block main %}
-    <div class="text-center align-items-center" style="padding-top: 5vh">
+    <div class="text-center align-items-center" style="padding-top: 2vh">
         <div class="mb-3">
-            <h1>NANPOS Web</h1>
-            {% if session.get('terminal', False) %}
-                <h2>Terminal</h2>
-            {% endif %}
             <h3>Sign up</h3>
         </div>
 
@@ -23,16 +19,37 @@
                 {{ form.pin(class='form-control') }}
                 {{ form.pin.label }}
             </div>
-            <div class="form-floating">
-                {{ form.repeat_pin(class='form-control') }}
-                {{ form.repeat_pin.label }}
+            <div class="form-floating mb-3">
+                {{ form.repeat_pin(class="form-control", id="floatingRepeatPin", placeholder="1234") }}
+                <label for="floatingRepeatPin">Repeat PIN</label>
             </div>
-            {{ form.submit(class="w-100 btn btn-lg btn-primary") }}
-        </form>
 
-        <div class="form-signin">
-            <a class="w-100 btn btn-lg btn-secondary" href="{{ url_for("auth.login") }}" role="button">Back to login</a>
+                    {# Removed the hr class="my-4" here as requested #}
+
+                    <div class="mb-3 text-center">
+                        <p>If you want to login with your KIT Card, you need to register your card number</p>
+                        <img src="https://placehold.co/400x250?text=KIT+Card" alt="KIT Card" class="img-fluid rounded mb-3">
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        {{ form.card_number(class="form-control", id="floatingCard", placeholder="12345678") }}
+                        <label for="floatingCard">Card ID (Optional)</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary btn-login text-uppercase fw-bold") }}
+
+                        {# Wrapped the Back link in the same d-grid container to match size #}
+                        {% if session.get('terminal', False) %}
+                            <a role="button" class="btn btn-secondary btn-login text-uppercase fw-bold"
+                               href="{{ url_for('auth.login', terminal=True) }}">Back to Login</a>
+                        {% else %}
+                            <a role="button" class="btn btn-secondary btn-login text-uppercase fw-bold"
+                               href="{{ url_for('auth.login') }}">Back to Login</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
         </div>
-
     </div>
 {% endblock %}

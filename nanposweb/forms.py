@@ -21,7 +21,8 @@ class SignUpForm(FlaskForm):
                            render_kw={'placeholder': 'Username', 'autofocus': True}, )
     pin = PasswordField(label='PIN', validators=[InputRequired()], render_kw={'placeholder': 'PIN'}, )
     repeat_pin = PasswordField(label='Repeat PIN', validators=[InputRequired()], render_kw={'placeholder': 'PIN'}, )
-    submit = SubmitField(label='Sign up', )
+    card_number = StringField(label='Card ID', render_kw={'placeholder': 'KIT Card ID'})
+    submit = SubmitField(label='Sign up')
 
 
 class MainForm(FlaskForm):

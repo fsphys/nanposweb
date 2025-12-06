@@ -143,7 +143,11 @@ def signup():
                 flash('Username already taken! Please choose a different one.', category='danger')
             else:
                 # Register the user
-                user = User(name=username, isop=False, pin=calc_hash(form.pin.data))
+                card_hash = None
+                if form.card_number.data:
+                    card_hash = calc_hash(form.card_number.data)
+
+                user = User(name=username, isop=False, pin=calc_hash(form.pin.data), card=card_hash)
                 db.session.add(user)
                 db.session.commit()
 
