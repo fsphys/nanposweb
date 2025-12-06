@@ -143,11 +143,19 @@ def signup():
                 flash('Username already taken! Please choose a different one.', category='danger')
             else:
                 # Register the user
-                user = User(name=username, isop=False, pin=calc_hash(form.pin.data))
+                card_hash = None
+                if form.card_number.data:
+                    card_hash = calc_hash(form.card_number.data)
+
+                user = User(name=username, isop=False, pin=calc_hash(form.pin.data), card=card_hash)
                 db.session.add(user)
                 db.session.commit()
 
-                flash('User successfully registered. Go to the login form to log in.', category='success')
-                return redirect(url_for('auth.login'))
+                # Log the user in immediately
+                login_user(user, remember=True)
+                identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
+
+                flash('User successfully registered and logged in.', category='success')
+                return redirect(url_for('main.index'))
 
     return render_template('signup.html', form=form)

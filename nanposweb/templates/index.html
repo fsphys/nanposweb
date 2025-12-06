@@ -47,89 +47,97 @@
 {% endblock %}
 
 {% block content %}
-    <form action="{{ url_for('main.index') }}" method="post">
-        {{ form.csrf_token }}
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-            {% for product in products %}
-                {% if product.visible or view_all %}
-                    <div class="d-grid">
-                    {% if product.price < 0 %}
-                        {% if config.VERIFY_FREE_PURCHASES %}
-                            <a class="btn btn-outline-dark py-5 ps-5" href="{{ url_for('main.verify_purchase', product=product.id) }}">
-                                {% if product.is_food %}
-                                    {% set icon = (food_icons | random) %}
-                                {% else %}
-                                    {% if product.has_alc %}
-                                        {% set icon = (alc_icons | random) %}
+        <form action="{{ url_for('main.index') }}" method="post">
+            {{ form.csrf_token }}
+            
+            <h2 class="mb-3">Recharge Balance</h2>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 mb-5">
+                {% for product in products %}
+                    {% if (product.visible or view_all) and product.price < 0 %}
+                        <div class="d-grid">
+                            {% if config.VERIFY_FREE_PURCHASES %}
+                                <a class="btn btn-outline-dark py-5 ps-5" href="{{ url_for('main.verify_purchase', product=product.id) }}">
+                                    {% if product.is_food %}
+                                        {% set icon = (food_icons | random) %}
                                     {% else %}
-                                        {% set icon = (drink_icons | random) %}
+                                        {% if product.has_alc %}
+                                            {% set icon = (alc_icons | random) %}
+                                        {% else %}
+                                            {% set icon = (drink_icons | random) %}
+                                        {% endif %}
                                     {% endif %}
-                                {% endif %}
-                                <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
-                                {{ product.name }}<br>
-                                {% if config.SHOW_BALANCE_AND_PRICE %}
-                                    {{ macro.render_currency(product.price) }}
-                                {% else %}
-                                    {{ macro.render_contingent(balance, product.price) }}
-                                {% endif %}
-                            </a>
-                        {% else %}
-                            <button type="submit" class="btn btn-outline-dark py-5 ps-5" name="product_id" value="{{ product.id }}">
-                                {% if product.is_food %}
-                                    {% set icon = (food_icons | random) %}
-                                {% else %}
-                                    {% if product.has_alc %}
-                                        {% set icon = (alc_icons | random) %}
+                                    <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
+                                    {{ product.name }}<br>
+                                    {% if config.SHOW_BALANCE_AND_PRICE %}
+                                        {{ macro.render_currency(product.price) }}
                                     {% else %}
-                                        {% set icon = (drink_icons | random) %}
+                                        {{ macro.render_contingent(balance, product.price) }}
                                     {% endif %}
-                                {% endif %}
-                                <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
-                                {{ product.name }}<br>
-                                {% if config.SHOW_BALANCE_AND_PRICE %}
-                                    {{ macro.render_currency(product.price) }}
-                                {% else %}
-                                    {{ macro.render_contingent(balance, product.price) }}
-                                {% endif %}
-                            </button>
-                        {% endif %}
-                    {% else %}
-                        {% if product in favorites %}
-                            <button type="submit" class="btn btn-primary py-5 ps-5" name="product_id" value="{{ product.id }}">
-                                {% set icon = "star" %}
-                                <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
-                                {{ product.name }}<br>
-                                {% if config.SHOW_BALANCE_AND_PRICE %}
-                                    {{ macro.render_currency(product.price) }}
-                                {% else %}
-                                    {{ macro.render_contingent(balance, product.price) }}
-                                {% endif %}
-                            </button>
-                        {% else %}
-                            <button type="submit" class="btn btn-outline-primary py-5 ps-5" name="product_id" value="{{ product.id }}">
-                                {% if product.is_food %}
-                                    {% set icon = (food_icons | random) %}
-                                {% else %}
-                                    {% if product.has_alc %}
-                                        {% set icon = (alc_icons | random) %}
+                                </a>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-dark py-5 ps-5" name="product_id" value="{{ product.id }}">
+                                    {% if product.is_food %}
+                                        {% set icon = (food_icons | random) %}
                                     {% else %}
-                                        {% set icon = (drink_icons | random) %}
+                                        {% if product.has_alc %}
+                                            {% set icon = (alc_icons | random) %}
+                                        {% else %}
+                                            {% set icon = (drink_icons | random) %}
+                                        {% endif %}
                                     {% endif %}
-                                {% endif %}
-                                <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
-                                {{ product.name }}<br>
-                                {% if config.SHOW_BALANCE_AND_PRICE %}
-                                    {{ macro.render_currency(product.price) }}
-                                {% else %}
-                                    {{ macro.render_contingent(balance, product.price) }}
-                                {% endif %}
-                            </button>
-                        {% endif %}
+                                    <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
+                                    {{ product.name }}<br>
+                                    {% if config.SHOW_BALANCE_AND_PRICE %}
+                                        {{ macro.render_currency(product.price) }}
+                                    {% else %}
+                                        {{ macro.render_contingent(balance, product.price) }}
+                                    {% endif %}
+                                </button>
+                            {% endif %}
+                        </div>
                     {% endif %}
+                {% endfor %}
+            </div>
 
-                    </div>
-                {% endif %}
-            {% endfor %}
-        </div>
-    </form>
-{% endblock %}
+            <h2 class="mb-3">Buy product</h2>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+                {% for product in products %}
+                    {% if (product.visible or view_all) and product.price >= 0 %}
+                        <div class="d-grid">
+                        {% if product in favorites %}
+                                <button type="submit" class="btn btn-primary py-5 ps-5" name="product_id" value="{{ product.id }}">
+                                    {% set icon = "star" %}
+                                    <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
+                                    {{ product.name }}<br>
+                                    {% if config.SHOW_BALANCE_AND_PRICE %}
+                                        {{ macro.render_currency(product.price) }}
+                                    {% else %}
+                                        {{ macro.render_contingent(balance, product.price) }}
+                                    {% endif %}
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-primary py-5 ps-5" name="product_id" value="{{ product.id }}">
+                                    {% if product.is_food %}
+                                        {% set icon = (food_icons | random) %}
+                                    {% else %}
+                                        {% if product.has_alc %}
+                                            {% set icon = (alc_icons | random) %}
+                                        {% else %}
+                                            {% set icon = (drink_icons | random) %}
+                                        {% endif %}
+                                    {% endif %}
+                                    <i class="fa-solid fa-{{ icon }} fa-3x" style="float: left"></i>
+                                    {{ product.name }}<br>
+                                    {% if config.SHOW_BALANCE_AND_PRICE %}
+                                        {{ macro.render_currency(product.price) }}
+                                    {% else %}
+                                        {{ macro.render_contingent(balance, product.price) }}
+                                    {% endif %}
+                                </button>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </form>
+    {% endblock %}
